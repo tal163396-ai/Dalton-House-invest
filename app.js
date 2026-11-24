@@ -68,7 +68,7 @@
   const writeDone = () => { if (--writes.pending === 0) { const f = writes.idle.splice(0); f.forEach(fn => { try { fn(); } catch (e) { /* 무시 */ } }); } };
   const staleSince = seq0 => writes.seq !== seq0 || writes.pending > 0;
   const afterWrites = fn => { if (writes.pending > 0) { if (!writes.idle.includes(fn)) writes.idle.push(fn); } else setTimeout(fn, 0); };
-  const isNetErr = e => e instanceof TypeError || /Failed to fetch|Load failed|NetworkError|network/i.test(e && e.message || '');
+  const isNetErr = e => (e && e.blank) || e instanceof TypeError || /Failed to fetch|Load failed|NetworkError|network/i.test(e && e.message || '');
   async function api(action, extra = {}, retry = true) {
     const write = action !== 'data' && action !== 'hh';
     if (write) { writes.seq++; writes.pending++; }
@@ -78,7 +78,7 @@
       // 불러오기만: 인터넷이 잠깐 끊겼으면(앱을 다시 열 때 등) 두 번 더 시도. 저장은 두 번 들어갈 수 있어 다시 보내지 않음
       if (retry && !write && isNetErr(e)) {
         for (const wait of [1500, 3500]) { await new Promise(r => setTimeout(r, wait)); try { return await api1(action, extra); } catch (e2) { if (!isNetErr(e2)) throw e2; } }
-        const n = new Error('인터넷 연결이 불안정해 새로 받지 못했습니다'); n.net = true; throw n;
+        const n = new Error(e.blank ? '서버가 잠시 자료를 보내지 않아 새로 받지 못했습니다' : '인터넷 연결이 불안정해 새로 받지 못했습니다'); n.net = true; throw n;
       }
       throw e;
     } finally { if (write) writeDone(); }
@@ -92,6 +92,8 @@
     if (!res.ok) throw new Error(`서버 응답 ${res.status}`);
     const j = await res.json();
     if (!j.ok) { const e = new Error(j.error || '요청 실패'); e.code = j.code; throw e; }
+    // 가끔 구글이 요청을 doGet(작동 확인 응답)으로 넘겨 자료 없이 ok만 오는 경우가 있음 → 불러오기는 다시 시도
+    if ((action === 'data' && !j.data) || (action === 'hh' && !j.hh)) { const e = new Error('서버 응답에 자료가 없습니다'); e.blank = true; throw e; }
     return j;
   }
 
