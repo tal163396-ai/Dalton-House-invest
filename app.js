@@ -2396,26 +2396,36 @@
     };
     const ed = $('#tdEdit'); if (ed) ed.onclick = () => editTrade(t);
   }
-  function editTrade(t) {
+  // keep: 달력을 열었다 돌아올 때 적어 둔 값 (달력도 같은 팝업 창을 써서, 열면 수정 창 내용이 사라짐)
+  function editTrade(t, keep) {
     const type = t['구분'], trade = type === '매수' || type === '매도', usd = t['통화'] === 'USD';
     const d0 = String(t['날짜']).slice(0, 10), tm0 = String(t['날짜']).slice(11, 19) || '12:00:00';
     const amt0 = Math.round(num(t['금액(원)'])), q0 = num(t['수량']), p0 = num(t['단가']);
     const decTxt = v => (v ? v.toLocaleString('ko-KR', { maximumFractionDigits: 8 }) : '');
+    const kv = (k, v) => esc(keep && keep[k] !== undefined ? keep[k] : v);
     openSheet(`<div class="ask td-box"><h2 id="sheetTitle">${esc(t['세부종목'] || t['자산'])} ${esc(type)} 수정</h2>
       <div class="form td-form">
         ${trade ? `<div class="two">
-          <label class="field"><span>수량</span><input id="tdQty" class="dec" type="text" inputmode="decimal" autocomplete="off" value="${decTxt(q0)}"></label>
-          <label class="field"><span>단가 (${usd ? '달러' : '원'})</span><input id="tdPrice" class="dec" type="text" inputmode="decimal" autocomplete="off" value="${decTxt(p0)}"></label></div>` : ''}
-        <label class="field"><span>${trade ? '실제 원화 금액' : '금액(원)'}</span><input id="tdKrw" class="money" type="text" inputmode="numeric" autocomplete="off" value="${amt0.toLocaleString('ko-KR')}"></label>
+          <label class="field"><span>수량</span><input id="tdQty" class="dec" type="text" inputmode="decimal" autocomplete="off" value="${kv('qty', decTxt(q0))}"></label>
+          <label class="field"><span>단가 (${usd ? '달러' : '원'})</span><input id="tdPrice" class="dec" type="text" inputmode="decimal" autocomplete="off" value="${kv('price', decTxt(p0))}"></label></div>` : ''}
+        <label class="field"><span>${trade ? '실제 원화 금액' : '금액(원)'}</span><input id="tdKrw" class="money" type="text" inputmode="numeric" autocomplete="off" value="${kv('krw', amt0.toLocaleString('ko-KR'))}"></label>
         ${trade ? '<p class="help">수량·단가를 바꾸고 원화 금액을 그대로 두면 새로 계산합니다.</p>' : ''}
         <div class="two">
-          <label class="field"><span>날짜</span><input id="tdDate" type="date" value="${d0}"></label>
-          <label class="field"><span>메모</span><input id="tdMemo" value="${esc(t['메모'] || '')}" placeholder="선택"></label>
+          <label class="field"><span>날짜</span><input id="tdDate" type="date" data-ownpick="1" value="${kv('date', d0)}"></label>
+          <label class="field"><span>메모</span><input id="tdMemo" value="${kv('memo', t['메모'] || '')}" placeholder="선택"></label>
         </div>
         <p class="form-error" id="tdErr" role="alert"></p>
       </div>
       <div class="sheet-actions two"><button class="btn" data-close>취소</button><button class="btn primary" id="tdSave">저장</button></div></div>`, 'pop');
     bindMoney($('#sheetBody'));
+    $('#tdDate').addEventListener('click', async ev => {
+      ev.preventDefault(); ev.stopPropagation();
+      const v0 = { qty: $('#tdQty') ? $('#tdQty').value : undefined, price: $('#tdPrice') ? $('#tdPrice').value : undefined, krw: $('#tdKrw').value, date: $('#tdDate').value, memo: $('#tdMemo').value };
+      const pick = window.DH.hhPickDate;
+      if (!pick) return;
+      const v = await pick(v0.date);
+      setTimeout(() => editTrade(t, { ...v0, date: v || v0.date }), 0);   // 달력이 닫힌 뒤 수정 창을 다시 엶
+    });
     $('#tdSave').onclick = () => {
       const err = $('#tdErr'); err.textContent = '';
       const krw = Number(String($('#tdKrw').value).replace(/,/g, ''));

@@ -1311,6 +1311,7 @@
     });
   }
   // 달력 창 (편한가계부 날짜 선택 창과 같은 모양)
+  D.hhPickDate = (...a) => pickDate(...a);   // 투자 앱의 팝업 안 날짜 칸도 같은 달력 사용
   function pickDate(cur, { month: mOnly = false, clear = false } = {}) {
     return new Promise(res => {
       if (mOnly) cur = cur ? `${cur.slice(0, 7)}-01` : '';
@@ -1432,7 +1433,7 @@
   // 앱 안의 모든 날짜·달 칸(투자 기록 포함)은 휴대폰 기본 달력 대신 위 달력 창을 씀
   document.addEventListener('click', async ev => {
     const i = ev.target.closest && ev.target.closest('input[type="date"], input[type="month"]');
-    if (!i || i.disabled || i.readOnly) return;
+    if (!i || i.disabled || i.readOnly || i.dataset.ownpick) return;   // ownpick: 칸이 직접 달력을 다룸 (팝업 안 날짜)
     ev.preventDefault();
     i.blur();
     const mo = i.type === 'month';
