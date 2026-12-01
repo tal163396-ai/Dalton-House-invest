@@ -419,7 +419,11 @@ function recordTrade_(tr) {
       const r = findRow_(t, asset, sub) >= 0 ? findRow_(t, asset, sub) : findFirstRow_(t, asset);
       if (r < 0) throw new Error(`보유현황에 '${asset}' 줄이 없습니다`);
       addCost_(t, r, sign * amountKrw);
-      if (String(t.values[r][t.col['직접평가(원)']]) !== '') {
+      // 달러 예수금 줄에 바로 입금·출금 (메인 계좌 예수금): 그날 환율로 달러 수량도 같이 늘고 줆 (2026-12-01 고침: 전에는 원금만 움직임)
+      const rowSub = String(t.values[r][t.col['세부종목']] || ''), rowCur = String(t.values[r][t.col['통화']]).trim();
+      if (rowCur === 'USD' && /예수금/.test(rowSub)) {
+        setCell_(t, r, '수량', round_(num_(t.values[r][t.col['수량']]) + sign * amountKrw / rate, 2));
+      } else if (String(t.values[r][t.col['직접평가(원)']]) !== '') {
         setCell_(t, r, '직접평가(원)', Math.round(num_(t.values[r][t.col['직접평가(원)']]) + sign * amountKrw));
       }
     }
