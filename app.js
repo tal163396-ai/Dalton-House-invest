@@ -1606,7 +1606,7 @@
     $('#yearBody').innerHTML = `
       <div class="pager" id="yPager"><div class="page">
       <div class="card">
-        <div class="kpi-label">전체 기간 매매 손익 (양도소득세 전)</div>
+        <div class="kpi-label">전체 기간 매매 손익 (양도소득세 제외)</div>
         <div class="kpi-value num ${cls(total)}">${signWon(total)}</div>
         <div class="kpi-sub"><span>${D.realized.length}건 기록</span></div>
         ${barChart(rows.map(r => [`${r.y}`, r.amt]), { mode: 'year' })}
