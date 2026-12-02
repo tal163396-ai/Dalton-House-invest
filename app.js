@@ -957,7 +957,7 @@
         <div class="gw-split" aria-hidden="true"><i style="flex:${wS};background:var(--accent)"></i><i style="flex:${wP};background:${last.pnlCum >= 0 ? 'var(--up)' : 'var(--down)'}"></i></div>
         <div class="gw-legend num">
           <span><i style="background:var(--accent)"></i>저축 <small class="lg-sub">(근로·기타소득 − 지출)</small> <b>${won0(last.saveCum)}</b></span>
-          <span><i style="background:${last.pnlCum >= 0 ? 'var(--up)' : 'var(--down)'}"></i>투자 손익 (실현) <b class="${cls(last.pnlCum)}">${won0(last.pnlCum)}</b></span>
+          <span><i style="background:${last.pnlCum >= 0 ? 'var(--up)' : 'var(--down)'}"></i>투자 손익 (양도소득세 후) <b class="${cls(last.pnlCum)}">${won0(last.pnlCum)}</b></span>
           ${Math.abs(last.adjCum) >= 10000 ? `<button class="adj-open" data-adjopen><i style="background:var(--ink-4)"></i>기타 보정 <small class="lg-sub">(눌러서 내역 보기)</small> <b class="${cls(last.adjCum)} blink">${won0(last.adjCum)}</b></button>` : ''}
         </div>
         <div class="legend">${series.map(s => `<span><i class="${s.key === 'inv' || s.key === 'save' ? 'dash' : ''}" style="border-color:${s.color}"></i>${s.label}</span>`).join('')}</div>
@@ -1606,7 +1606,7 @@
     $('#yearBody').innerHTML = `
       <div class="pager" id="yPager"><div class="page">
       <div class="card">
-        <div class="kpi-label">전체 기간 실현손익</div>
+        <div class="kpi-label">전체 기간 매매 손익 (양도소득세 전)</div>
         <div class="kpi-value num ${cls(total)}">${signWon(total)}</div>
         <div class="kpi-sub"><span>${D.realized.length}건 기록</span></div>
         ${barChart(rows.map(r => [`${r.y}`, r.amt]), { mode: 'year' })}
